@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wizlate CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cabinet+Grotesk:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#06080f;--surface:#0d1120;--surface2:#131929;--surface3:#1a2235;
+    --border:#1e2d42;--border2:#263550;--gold:#e8a838;--gold2:#f5c55a;
+    --blue:#4a9eff;--teal:#00c9b1;--red:#ff4d6d;--purple:#a78bfa;
+    --muted:#4d617a;--muted2:#7a91ad;--text:#d4e0f0;--text2:#eaf2ff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Cabinet Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden;}
+  body::before{content:'';position:fixed;top:-200px;left:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(74,158,255,0.04) 0%,transparent 70%);pointer-events:none;z-index:0;}
+  .sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;height:100vh;z-index:100;overflow:hidden;}
+  .sidebar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:200px;background:linear-gradient(to top,rgba(232,168,56,0.04),transparent);pointer-events:none;}
+  .logo{padding:28px 24px 24px;border-bottom:1px solid var(--border);}
+  .logo-mark{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+  .logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .logo h1{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--text2);line-height:1;}
+  .logo p{font-size:10px;color:var(--muted);letter-spacing:2.5px;text-transform:uppercase;margin-left:42px;}
+  .nav-section{font-size:9px;letter-spacing:2.5px;color:var(--muted);padding:20px 24px 8px;text-transform:uppercase;font-weight:700;}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:11px 24px;cursor:pointer;color:var(--muted2);font-size:13.5px;font-weight:500;transition:all .18s;position:relative;}
+  .nav-item:hover{color:var(--text);background:var(--surface2);}
+  .nav-item.active{color:var(--gold);background:rgba(232,168,56,0.06);}
+  .nav-item.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--gold);border-radius:0 3px 3px 0;}
+  .nav-icon{font-size:16px;opacity:.85;}
+  .sidebar-footer{margin-top:auto;padding:20px 24px;border-top:1px solid var(--border);cursor:pointer;}
+  .user-pill{display:flex;align-items:center;gap:10px;}
+  .avatar{width:32px;height:32px;background:linear-gradient(135deg,#2a4a6e,#1a3050);border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--blue);}
+  .user-info .name{font-size:13px;font-weight:700;color:var(--text2);}
+  .user-info .role{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+  .sync-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);margin-left:auto;box-shadow:0 0 6px rgba(0,201,177,0.6);animation:pulse 2s infinite;}
+  .sync-dot.syncing{background:var(--gold);animation:none;}
+  .sync-dot.error{background:var(--red);animation:none;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+  .main{margin-left:220px;flex:1;padding:36px 40px;min-height:100vh;}
+  .page{display:none;}
+  .page.active{display:block;animation:pageIn .25s ease;}
+  @keyframes pageIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  .page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:36px;}
+  .page-title h2{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:2px;color:var(--text2);line-height:1;margin-bottom:5px;}
+  .page-title p{font-size:13px;color:var(--muted2);}
+  .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .18s;font-family:'Cabinet Grotesk',sans-serif;}
+  .btn-primary{background:linear-gradient(135deg,var(--gold),#d4952a);color:#000;box-shadow:0 4px 20px rgba(232,168,56,.25);}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(232,168,56,.4);}
+  .btn-secondary{background:var(--surface2);color:var(--muted2);border:1px solid var(--border);}
+  .btn-secondary:hover{background:var(--surface3);color:var(--text);}
+  .btn-danger{background:rgba(255,77,109,.1);color:var(--red);border:1px solid rgba(255,77,109,.2);}
+  .btn-danger:hover{background:rgba(255,77,109,.18);}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px;}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;position:relative;overflow:hidden;transition:transform .2s;}
+  .stat-card:hover{transform:translateY(-2px);}
+  .stat-accent{position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold);}
+  .stat-accent.blue{background:var(--blue);}.stat-accent.teal{background:var(--teal);}.stat-accent.red{background:var(--red);}
+  .stat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;}
+  .stat-icon-wrap{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;background:rgba(232,168,56,.08);}
+  .stat-icon-wrap.blue{background:rgba(74,158,255,.08);}.stat-icon-wrap.teal{background:rgba(0,201,177,.08);}.stat-icon-wrap.red{background:rgba(255,77,109,.08);}
+  .stat-num{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:1px;color:var(--text2);line-height:1;}
+  .section-label{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--text2);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+  .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+  table{width:100%;border-collapse:collapse;}
+  thead th{background:var(--surface2);padding:13px 16px;text-align:left;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+  tbody tr{border-top:1px solid var(--border);transition:background .12s;}
+  tbody tr:hover{background:var(--surface2);}
+  td{padding:13px 16px;font-size:13px;vertical-align:middle;}
+  .filters{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center;}
+  .search-box{flex:1;min-width:220px;position:relative;}
+  .search-box input{width:100%;padding:9px 14px 9px 36px;background:var(--surface);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:13px;font-family:'Cabinet Grotesk',sans-serif;outline:none;}
+  .search-box input:focus{border-color:var(--blue);}
+  .search-box input::placeholder{color:var(--muted);}
+  .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);pointer-events:none;}
+  .filter-btn{padding:8px 15px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--muted2);transition:all .18s;font-family:'Cabinet Grotesk',sans-serif;}
+  .filter-btn:hover{border-color:var(--border2);color:var(--text);}
+  .filter-btn.active{background:rgba(232,168,56,.1);color:var(--gold);border-color:rgba(232,168,56,.3);}
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  .badge-builder{background:rgba(74,158,255,.12);color:#6ab4ff;}
+  .badge-agent{background:rgba(232,168,56,.12);color:var(--gold2);}
+  .status-dot{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;}
+  .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+  .dot-new{background:var(--blue);box-shadow:0 0 6px rgba(74,158,255,.5);}
+  .dot-contacted{background:var(--gold);box-shadow:0 0 6px rgba(232,168,56,.5);}
+  .dot-meeting{background:var(--purple);box-shadow:0 0 6px rgba(167,139,250,.5);}
+  .dot-onboard{background:var(--teal);box-shadow:0 0 6px rgba(0,201,177,.5);}
+  .fu-overdue{background:rgba(255,77,109,.12);color:var(--red);font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;margin-left:5px;}
+  .fu-today{background:rgba(232,168,56,.12);color:var(--gold);font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;margin-left:5px;}
+  .action-btns{display:flex;gap:6px;}
+  .icon-btn{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:5px 9px;cursor:pointer;font-size:13px;transition:all .18s;color:var(--muted2);}
+  .icon-btn:hover{background:var(--surface3);color:var(--text);}
+  .icon-btn-wa{background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.25);border-radius:7px;padding:5px 9px;cursor:pointer;font-size:13px;color:#25d366;text-decoration:none;display:inline-flex;align-items:center;}
+  .icon-btn-wa:hover{background:rgba(37,211,102,.2);}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--surface);border:1px solid var(--border2);border-radius:18px;width:540px;max-height:88vh;overflow-y:auto;padding:32px;animation:modalIn .25s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes modalIn{from{transform:scale(.94) translateY(16px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+  .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;}
+  .modal-header h3{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--text2);}
+  .modal-close-btn{background:var(--surface2);border:1px solid var(--border);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted2);font-size:14px;}
+  .modal-close-btn:hover{background:var(--surface3);color:var(--text);}
+  .form-group{margin-bottom:16px;}
+  .form-group label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:1px;}
+  .form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 13px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:13.5px;font-family:'Cabinet Grotesk',sans-serif;outline:none;transition:border-color .18s;}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--blue);}
+  .form-group select option{background:var(--surface2);}
+  .form-group textarea{resize:vertical;min-height:80px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;}
+  .detail-panel{display:none;position:fixed;right:0;top:0;bottom:0;width:370px;background:var(--surface);border-left:1px solid var(--border);padding:28px;overflow-y:auto;z-index:200;animation:panelIn .28s ease;}
+  @keyframes panelIn{from{transform:translateX(30px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+  .detail-panel.open{display:block;}
+  .detail-close{position:absolute;top:20px;right:20px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted2);font-size:13px;}
+  .detail-close:hover{background:var(--surface3);color:var(--text);}
+  .detail-name{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1.5px;color:var(--text2);margin-bottom:5px;padding-right:40px;}
+  .detail-section{margin-top:22px;padding-top:22px;border-top:1px solid var(--border);}
+  .detail-section h4{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:14px;}
+  .detail-row{display:flex;justify-content:space-between;margin-bottom:9px;font-size:13px;}
+  .detail-row span:first-child{color:var(--muted2);}
+  .call-log{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:11px 13px;margin-bottom:8px;}
+  .call-log .call-date{font-size:11px;color:var(--muted2);margin-bottom:4px;font-weight:600;}
+  .add-log-input{width:100%;padding:9px 11px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Cabinet Grotesk',sans-serif;font-size:13px;margin-bottom:8px;outline:none;}
+  .add-log-input:focus{border-color:var(--blue);}
+  .fu-group-label{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;margin-bottom:12px;margin-top:24px;display:flex;align-items:center;gap:10px;}
+  .fu-group-label:first-child{margin-top:0;}
+  .fu-group-label::after{content:'';flex:1;height:1px;background:var(--border);}
+  .fu-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:all .18s;}
+  .fu-card:hover{border-color:var(--border2);transform:translateX(3px);}
+  .fu-card.overdue{border-left:3px solid var(--red);}
+  .fu-card.today{border-left:3px solid var(--gold);}
+  .fu-card.upcoming{border-left:3px solid var(--teal);}
+  .empty{text-align:center;padding:56px 40px;color:var(--muted);}
+  .empty .e-icon{font-size:38px;margin-bottom:14px;opacity:.6;}
+  .empty p{font-size:13px;line-height:1.6;}
+  .toast{position:fixed;bottom:28px;right:28px;background:var(--teal);color:#000;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:700;z-index:9999;display:none;box-shadow:0 4px 20px rgba(0,201,177,.3);}
+  .pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border2);background:transparent;transition:all .15s;}
+  .pin-dot.filled{background:var(--gold);border-color:var(--gold);}
+  #loading-overlay{position:fixed;inset:0;background:var(--bg);z-index:8000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+  .spinner{width:40px;height:40px;border:3px solid var(--border2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  ::-webkit-scrollbar{width:5px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px;}
+</style>
+</head>
+<body>
+
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:var(--muted2)">CONNECTING TO FIREBASE…</div>
+</div>
+
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-mark"><div class="logo-icon">🏢</div><h1>Wizlate</h1></div>
+    <p>CRM Dashboard</p>
+  </div>
+  <div class="nav-section">Navigation</div>
+  <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</div>
+  <div class="nav-item" onclick="showPage('contacts',this)"><span class="nav-icon">👥</span> Contacts</div>
+  <div class="nav-item" onclick="showPage('followups',this)"><span class="nav-icon">🔔</span> Follow-ups</div>
+  <div class="nav-item" onclick="showPage('calls',this)"><span class="nav-icon">📞</span> Call Logs</div>
+  <div class="nav-item" id="team-nav" onclick="showPage('team',this)"><span class="nav-icon">🧑‍💼</span> Team Access</div>
+  <div class="sidebar-footer" onclick="handleLogout()">
+    <div class="user-pill">
+      <div class="avatar" id="sb-avatar">V</div>
+      <div class="user-info"><div class="name" id="sb-name">Vaibhav</div><div class="role" id="sb-role">Admin</div></div>
+      <div class="sync-dot" id="sync-dot" title="Firebase sync"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div class="page-title"><h2>Good Morning, Vaibhav 👋</h2><p>Live data · All team updates in real-time via Firebase</p></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div style="position:relative">
+          <button class="btn btn-secondary" onclick="toggleExportMenu('dash-export-menu')">📤 Export ▾</button>
+          <div id="dash-export-menu" style="display:none;position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:6px;min-width:170px;z-index:500;box-shadow:0 8px 32px rgba(0,0,0,.4)">
+            <div onclick="exportExcel();toggleExportMenu('dash-export-menu')" style="padding:9px 13px;cursor:pointer;border-radius:7px;font-size:13px;font-weight:600;color:var(--text)" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">📗 Export as Excel</div>
+            <div onclick="exportPDF();toggleExportMenu('dash-export-menu')" style="padding:9px 13px;cursor:pointer;border-radius:7px;font-size:13px;font-weight:600;color:var(--text)" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">📕 Export as PDF</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal()">+ Add Contact</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat-card"><div class="stat-accent"></div><div class="stat-top"><div class="stat-label">Total Contacts</div><div class="stat-icon-wrap">👥</div></div><div class="stat-num" id="stat-total">—</div></div>
+      <div class="stat-card"><div class="stat-accent blue"></div><div class="stat-top"><div class="stat-label">Builders</div><div class="stat-icon-wrap blue">🏗️</div></div><div class="stat-num" id="stat-builders">—</div></div>
+      <div class="stat-card"><div class="stat-accent teal"></div><div class="stat-top"><div class="stat-label">Agents / CP</div><div class="stat-icon-wrap teal">🧑‍💼</div></div><div class="stat-num" id="stat-agents">—</div></div>
+      <div class="stat-card"><div class="stat-accent red"></div><div class="stat-top"><div class="stat-label">Follow-ups Due</div><div class="stat-icon-wrap red">🔔</div></div><div class="stat-num" id="stat-followups">—</div></div>
+    </div>
+    <div class="section-label">Recent Contacts</div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Name</th><th>Type</th><th>Phone</th><th>Status</th><th>Follow-up</th><th>Actions</th></tr></thead>
+      <tbody id="contacts-table-body"></tbody></table>
+      <div class="empty" id="empty-msg" style="display:none"><div class="e-icon">📋</div><p>No contacts yet.</p></div>
+    </div>
+  </div>
+
+  <!-- CONTACTS -->
+  <div class="page" id="page-contacts">
+    <div class="page-header">
+      <div class="page-title"><h2>Contacts</h2><p>Manage builders & channel partners</p></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-secondary" onclick="openImportModal()">📥 Import</button>
+        <div style="position:relative">
+          <button class="btn btn-secondary" onclick="toggleExportMenu('contacts-export-menu')">📤 Export ▾</button>
+          <div id="contacts-export-menu" style="display:none;position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:6px;min-width:170px;z-index:500;box-shadow:0 8px 32px rgba(0,0,0,.4)">
+            <div onclick="exportExcel();toggleExportMenu('contacts-export-menu')" style="padding:9px 13px;cursor:pointer;border-radius:7px;font-size:13px;font-weight:600;color:var(--text)" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">📗 Export as Excel</div>
+            <div onclick="exportPDF();toggleExportMenu('contacts-export-menu')" style="padding:9px 13px;cursor:pointer;border-radius:7px;font-size:13px;font-weight:600;color:var(--text)" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">📕 Export as PDF</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal()">+ Add Contact</button>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="search-box"><span class="search-icon">🔍</span><input type="text" placeholder="Search by name, phone, company..." id="search-input" oninput="renderTable()"></div>
+      <div class="filter-btn active" onclick="setFilter('all',this)">All</div>
+      <div class="filter-btn" onclick="setFilter('Builder',this)">🏗️ Builders</div>
+      <div class="filter-btn" onclick="setFilter('Agent',this)">🧑‍💼 Agents</div>
+      <div class="filter-btn" onclick="setFilter('New',this)">🔵 New</div>
+      <div class="filter-btn" onclick="setFilter('Contacted',this)">🟡 Contacted</div>
+      <div class="filter-btn" onclick="setFilter('Meeting',this)">🟣 Meeting</div>
+      <div class="filter-btn" onclick="setFilter('On Board',this)">🟢 On Board</div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Name</th><th>Type</th><th>Company</th><th>Phone</th><th>City</th><th>Status</th><th>Follow-up</th><th>Actions</th></tr></thead>
+      <tbody id="contacts-table-body-2"></tbody></table>
+      <div class="empty" id="empty-msg-2" style="display:none"><div class="e-icon">🔎</div><p>No contacts found.</p></div>
+    </div>
+  </div>
+
+  <!-- FOLLOW-UPS -->
+  <div class="page" id="page-followups">
+    <div class="page-header"><div class="page-title"><h2>Follow-ups</h2><p>Never miss a follow-up</p></div></div>
+    <div id="followups-list"></div>
+  </div>
+
+  <!-- CALLS -->
+  <div class="page" id="page-calls">
+    <div class="page-header"><div class="page-title"><h2>Call Logs</h2><p>All recorded calls — who called, when, and notes</p></div></div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Contact</th><th>Type</th><th>Date</th><th>Logged By</th><th>Duration</th><th>Notes</th></tr></thead>
+      <tbody id="calls-table-body"></tbody></table>
+      <div class="empty" id="empty-calls" style="display:none"><div class="e-icon">📞</div><p>No call logs yet.</p></div>
+    </div>
+  </div>
+
+  <!-- TEAM -->
+  <div class="page" id="page-team">
+    <div class="page-header">
+      <div class="page-title"><h2>Team Access</h2><p>Add employees and manage CRM access</p></div>
+      <button class="btn btn-primary" onclick="openAddEmployeeModal()">+ Add Employee</button>
+    </div>
+    <div style="background:rgba(232,168,56,.06);border:1px solid rgba(232,168,56,.18);border-radius:12px;padding:14px 18px;font-size:13px;color:var(--muted2);margin-bottom:24px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:18px">🔐</span>
+      <span>Each employee gets a <strong style="color:var(--gold)">4-digit PIN</strong>. Data syncs live via <strong style="color:var(--gold)">Firebase</strong> — all team members see the same contacts instantly. <strong style="color:var(--gold)">Admin PIN = 0000</strong> (change in browser console: localStorage.setItem('wiz_admin_pin','XXXX'))</span>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Name</th><th>Role</th><th>Phone</th><th>PIN</th><th>Access</th><th>Actions</th></tr></thead>
+      <tbody id="team-table-body"></tbody></table>
+      <div class="empty" id="empty-team" style="display:none"><div class="e-icon">👥</div><p>No employees added yet.</p></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ADD/EDIT CONTACT MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header"><h3 id="modal-title">Add New Contact</h3><button class="modal-close-btn" onclick="closeModal()">✕</button></div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name *</label><input type="text" id="f-name" placeholder="Rajesh Kumar"></div>
+      <div class="form-group"><label>Type *</label><select id="f-type"><option value="Builder">Builder</option><option value="Agent">Agent / Channel Partner</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone *</label><input type="tel" id="f-phone" placeholder="9876543210"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="f-email" placeholder="name@company.com"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Company</label><input type="text" id="f-company" placeholder="Firm name"></div>
+      <div class="form-group"><label>City</label><input type="text" id="f-city" placeholder="Mumbai"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Lead Status</label>
+        <select id="f-status"><option value="New">New</option><option value="Contacted">Contacted</option><option value="Meeting">Meeting</option><option value="On Board">On Board</option></select>
+      </div>
+      <div class="form-group"><label>Follow-up Date (Today or future)</label><input type="date" id="f-followup"></div>
+    </div>
+    <div class="form-group"><label>Notes</label><textarea id="f-notes" placeholder="Initial notes..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveContact()">Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EMPLOYEE MODAL -->
+<div class="modal-overlay" id="emp-modal">
+  <div class="modal" style="width:460px">
+    <div class="modal-header"><h3 id="emp-modal-title">Add Employee</h3><button class="modal-close-btn" onclick="closeAddEmployeeModal()">✕</button></div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name *</label><input type="text" id="emp-name" placeholder="Ravi Sharma"></div>
+      <div class="form-group"><label>Role</label><select id="emp-role"><option>Sales Executive</option><option>Telecaller</option><option>Manager</option><option>Field Agent</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone</label><input type="tel" id="emp-phone" placeholder="9876543210"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="emp-email" placeholder="ravi@wizlate.com"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>4-Digit PIN *</label><input type="text" id="emp-pin" placeholder="e.g. 1234" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+      <div class="form-group"><label>Access Level</label><select id="emp-access"><option value="View + Add">View + Add</option><option value="View Only">View Only</option><option value="Full Access">Full Access</option></select></div>
+    </div>
+    <div class="form-group"><label>Notes</label><input type="text" id="emp-notes" placeholder="Any notes..."></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeAddEmployeeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEmployee()">Save Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="modal-overlay" id="import-modal">
+  <div class="modal" style="width:580px">
+    <div class="modal-header"><h3>Import Contacts</h3><button class="modal-close-btn" onclick="closeImportModal()">✕</button></div>
+    <div id="import-step-1">
+      <p style="font-size:13px;color:var(--muted2);margin-bottom:20px;line-height:1.6">Upload <strong style="color:var(--text)">Excel (.xlsx/.csv)</strong> or <strong style="color:var(--text)">PDF</strong>. Columns: <span style="color:var(--gold)">Name, Phone, Type, Company, City, Status</span></p>
+      <div id="drop-zone" onclick="document.getElementById('file-input').click()" style="border:2px dashed var(--border2);border-radius:12px;padding:40px;text-align:center;cursor:pointer;background:var(--surface2)">
+        <div style="font-size:36px;margin-bottom:10px">📂</div>
+        <div style="font-size:14px;font-weight:700;color:var(--text2);margin-bottom:5px">Drop file here or click to browse</div>
+        <div style="font-size:12px;color:var(--muted)">Supports .xlsx, .xls, .csv, .pdf</div>
+        <input type="file" id="file-input" accept=".xlsx,.xls,.csv,.pdf" style="display:none" onchange="handleFileUpload(event)">
+      </div>
+      <div id="import-file-info" style="display:none;margin-top:14px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:13px 16px;align-items:center;gap:12px">
+        <div style="font-size:24px" id="import-file-icon">📄</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:700;color:var(--text2)" id="import-file-name"></div><div style="font-size:11px;color:var(--muted)" id="import-file-size"></div></div>
+        <div id="import-parsing-spinner" style="font-size:12px;color:var(--gold)">Parsing…</div>
+      </div>
+      <div id="import-error" style="display:none;margin-top:12px;background:rgba(255,77,109,.08);border:1px solid rgba(255,77,109,.2);border-radius:9px;padding:12px 16px;font-size:13px;color:var(--red)"></div>
+    </div>
+    <div id="import-step-2" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="font-size:13px;color:var(--muted2)"><span id="import-count" style="color:var(--teal);font-weight:700"></span> contacts ready</div>
+        <button class="btn btn-secondary" style="font-size:12px;padding:6px 12px" onclick="resetImport()">← Change File</button>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;overflow:hidden;max-height:240px;overflow-y:auto;margin-bottom:16px">
+        <table style="width:100%;border-collapse:collapse">
+          <thead><tr style="background:var(--surface3)">
+            <th style="padding:10px 12px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-align:left">Name</th>
+            <th style="padding:10px 12px;font-size:10px;text-transform:uppercase;color:var(--muted);text-align:left">Phone</th>
+            <th style="padding:10px 12px;font-size:10px;text-transform:uppercase;color:var(--muted);text-align:left">Type</th>
+            <th style="padding:10px 12px;font-size:10px;text-transform:uppercase;color:var(--muted);text-align:left">Status</th>
+          </tr></thead>
+          <tbody id="import-preview-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeImportModal()">Cancel</button>
+      <button class="btn btn-primary" id="import-confirm-btn" style="display:none" onclick="confirmImport()">✅ Import All to Firebase</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="detail-panel">
+  <button class="detail-close" onclick="closeDetail()">✕</button>
+  <div class="detail-name" id="d-name"></div>
+  <div id="d-badge"></div>
+  <div class="detail-section">
+    <h4>Contact Info</h4>
+    <div class="detail-row"><span>Phone</span><span id="d-phone"></span></div>
+    <div class="detail-row"><span>Email</span><span id="d-email"></span></div>
+    <div class="detail-row"><span>Company</span><span id="d-company"></span></div>
+    <div class="detail-row"><span>City</span><span id="d-city"></span></div>
+    <div class="detail-row"><span>Status</span><span id="d-status"></span></div>
+    <div class="detail-row"><span>Follow-up</span><span id="d-followup"></span></div>
+    <div class="detail-row"><span>Last updated by</span><span id="d-updatedby" style="color:var(--gold);font-size:12px"></span></div>
+  </div>
+  <div class="detail-section">
+    <h4>Update Status</h4>
+    <select id="d-status-update" class="add-log-input"><option value="New">New</option><option value="Contacted">Contacted</option><option value="Meeting">Meeting</option><option value="On Board">On Board</option></select>
+    <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px">Follow-up Date (Today or Future)</label>
+    <input type="date" id="d-followup-update" class="add-log-input">
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="updateStatus()">Update</button>
+  </div>
+  <div class="detail-section">
+    <h4>Log a Call</h4>
+    <div style="background:var(--surface3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;margin-bottom:8px;display:flex;align-items:center;gap:8px">
+      <span>📅</span><span style="font-size:13px;color:var(--muted2)">Call Date:</span>
+      <strong style="font-size:13px;color:var(--gold)" id="today-call-date"></strong>
+      <span style="font-size:11px;color:var(--muted);margin-left:auto">Auto-set to today</span>
+    </div>
+    <input type="text" id="d-call-duration" class="add-log-input" placeholder="Duration (e.g. 5 min)">
+    <textarea id="d-call-note" class="add-log-input" placeholder="Call notes / outcome..." style="min-height:70px;resize:vertical;display:block;width:100%"></textarea>
+    <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px">Set Follow-up After This Call</label>
+    <input type="date" id="d-call-followup" class="add-log-input">
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="logCall()">📞 Save Call Log</button>
+  </div>
+  <div class="detail-section"><h4>Call History</h4><div id="d-calls"></div></div>
+  <div class="detail-section">
+    <h4>Notes</h4>
+    <div id="d-notes" style="font-size:13px;color:var(--muted2);line-height:1.65;white-space:pre-line"></div>
+    <textarea id="d-notes-edit" class="add-log-input" placeholder="Add a note..." style="min-height:60px;resize:vertical;display:block;width:100%;margin-top:10px"></textarea>
+    <button class="btn btn-secondary" style="width:100%;justify-content:center;margin-top:6px" onclick="saveNote()">Save Note</button>
+  </div>
+  <div class="detail-section">
+    <button class="btn btn-danger admin-only" style="width:100%;justify-content:center" onclick="deleteContact()">🗑️ Delete Contact</button>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:9000;align-items:center;justify-content:center;flex-direction:column">
+  <div style="background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:40px;width:360px;text-align:center">
+    <div style="width:56px;height:56px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 16px">🏢</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;color:var(--text2);margin-bottom:4px">WIZLATE CRM</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:20px;letter-spacing:1px">SELECT USER & ENTER PIN</div>
+    <select id="login-user" style="width:100%;padding:10px 13px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:14px;font-family:'Cabinet Grotesk',sans-serif;outline:none;margin-bottom:16px"></select>
+    <div style="display:flex;gap:10px;justify-content:center;margin-bottom:16px">
+      <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+    </div>
+    <div id="pin-keypad" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px"></div>
+    <div id="login-error" style="display:none;color:var(--red);font-size:13px;font-weight:600;margin-top:8px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+import { getFirestore, collection, doc, onSnapshot, addDoc, setDoc, deleteDoc, updateDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAtxclaO9loS7b0D_2_-mA61LHLpOi5p44",
+  authDomain: "wizlate-crm-51dbc.firebaseapp.com",
+  projectId: "wizlate-crm-51dbc",
+  storageBucket: "wizlate-crm-51dbc.firebasestorage.app",
+  messagingSenderId: "623484517367",
+  appId: "1:623484517367:web:fe05e1277673cddcff4cf2"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+const contactsCol  = collection(db,'contacts');
+const callsCol     = collection(db,'calls');
+const employeesCol = collection(db,'employees');
+
+// State
+let contacts=[], calls=[], employees=[];
+let currentFilter='all', activeContactId=null, editingId=null, editingEmpId=null;
+let currentUser = JSON.parse(sessionStorage.getItem('wiz_user')||'null');
+let importedRows=[], pinBuffer='';
+
+// Sync dot
+const syncDot = document.getElementById('sync-dot');
+const setSyncing=()=>syncDot.className='sync-dot syncing';
+const setSynced=()=>syncDot.className='sync-dot';
+const setSyncError=()=>syncDot.className='sync-dot error';
+
+// Toast
+function toast(msg,color){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.background=color||'var(--teal)'; t.style.color=color?'#fff':'#000';
+  t.style.display='block'; setTimeout(()=>t.style.display='none',2800);
+}
+window.toast=toast;
+
+// Real-time listeners
+onSnapshot(query(contactsCol,orderBy('createdAt','desc')),snap=>{
+  contacts=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderTable(); updateStats(); setSynced();
+},()=>setSyncError());
+
+onSnapshot(query(callsCol,orderBy('createdAt','desc')),snap=>{
+  calls=snap.docs.map(d=>({id:d.id,...d.data()}));
+  if(document.getElementById('page-calls').classList.contains('active')) renderCalls();
+});
+
+onSnapshot(query(employeesCol),snap=>{
+  employees=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderTeam();
+});
+
+// Hide loader
+setTimeout(()=>{
+  document.getElementById('loading-overlay').style.display='none';
+  checkLogin();
+},2000);
+
+// Helpers
+const todayISO=()=>new Date().toISOString().split('T')[0];
+function getStatusDot(s){
+  const m={'New':'new','Contacted':'contacted','Meeting':'meeting','On Board':'onboard'};
+  return `<span class="status-dot"><span class="dot dot-${m[s]||'new'}"></span>${s||'New'}</span>`;
+}
+const isOverdue=d=>d&&new Date(d)<new Date(new Date().toDateString());
+const isToday=d=>d&&new Date(d).toDateString()===new Date().toDateString();
+function fuBadge(d){
+  if(isOverdue(d))return`<span class="fu-overdue">Overdue</span>`;
+  if(isToday(d))return`<span class="fu-today">Today</span>`;
+  return'';
+}
+window.getStatusDot=getStatusDot;
+
+// Page nav
+window.showPage=function(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  closeDetail();
+  if(page==='followups')renderFollowups();
+  if(page==='calls')renderCalls();
+  if(page==='team')renderTeam();
+  if(page==='dashboard'||page==='contacts'){renderTable();updateStats();}
+};
+
+window.setFilter=function(f,el){
+  currentFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active'); renderTable();
+};
+
+// Table
+function renderTable(){
+  const search=(document.getElementById('search-input')?.value||'').toLowerCase();
+  let filtered=contacts.filter(c=>{
+    const mt=currentFilter==='all'||c.type===currentFilter||c.status===currentFilter;
+    const ms=!search||c.name?.toLowerCase().includes(search)||(c.phone||'').includes(search)||(c.company||'').toLowerCase().includes(search);
+    return mt&&ms;
+  });
+  const shortRow=c=>{
+    const fu=c.followup?`${c.followup}${fuBadge(c.followup)}`:'—';
+    return`<tr onclick="openDetail('${c.id}')" style="cursor:pointer">
+      <td><strong>${c.name||''}</strong></td>
+      <td><span class="badge badge-${c.type==='Builder'?'builder':'agent'}">${c.type||''}</span></td>
+      <td>${c.phone||'—'}</td>
+      <td>${getStatusDot(c.status)}</td>
+      <td style="font-size:12px">${fu}</td>
+      <td><div class="action-btns">
+        ${c.phone?`<a class="icon-btn-wa" href="https://wa.me/91${c.phone.replace(/\D/g,'')}" target="_blank" onclick="event.stopPropagation()">💬</a>`:''}
+        <button class="icon-btn" onclick="event.stopPropagation();openEdit('${c.id}')">✏️</button>
+        <button class="icon-btn admin-only" onclick="event.stopPropagation();confirmDelete('${c.id}')">🗑️</button>
+      </div></td></tr>`;
+  };
+  const fullRow=c=>{
+    const fu=c.followup?`${c.followup}${fuBadge(c.followup)}`:'—';
+    return`<tr onclick="openDetail('${c.id}')" style="cursor:pointer">
+      <td><strong>${c.name||''}</strong></td>
+      <td><span class="badge badge-${c.type==='Builder'?'builder':'agent'}">${c.type||''}</span></td>
+      <td style="color:var(--muted2)">${c.company||'—'}</td>
+      <td>${c.phone||'—'}</td>
+      <td style="color:var(--muted2)">${c.city||'—'}</td>
+      <td>${getStatusDot(c.status)}</td>
+      <td style="font-size:12px">${fu}</td>
+      <td><div class="action-btns">
+        ${c.phone?`<a class="icon-btn-wa" href="https://wa.me/91${c.phone.replace(/\D/g,'')}" target="_blank" onclick="event.stopPropagation()">💬</a>`:''}
+        <button class="icon-btn" onclick="event.stopPropagation();openEdit('${c.id}')">✏️</button>
+        <button class="icon-btn admin-only" onclick="event.stopPropagation();confirmDelete('${c.id}')">🗑️</button>
+      </div></td></tr>`;
+  };
+  const b1=document.getElementById('contacts-table-body');
+  const b2=document.getElementById('contacts-table-body-2');
+  if(b1){b1.innerHTML=filtered.slice(0,6).map(shortRow).join('');document.getElementById('empty-msg').style.display=filtered.length?'none':'block';}
+  if(b2){b2.innerHTML=filtered.map(fullRow).join('');document.getElementById('empty-msg-2').style.display=filtered.length?'none':'block';}
+  applyAccessRestrictions();
+}
+
+function updateStats(){
+  const today=new Date().toDateString();
+  document.getElementById('stat-total').textContent=contacts.length;
+  document.getElementById('stat-builders').textContent=contacts.filter(c=>c.type==='Builder').length;
+  document.getElementById('stat-agents').textContent=contacts.filter(c=>c.type==='Agent').length;
+  document.getElementById('stat-followups').textContent=contacts.filter(c=>c.followup&&new Date(c.followup)<=new Date(today)).length;
+}
+
+// Add/Edit contact
+window.openModal=function(){
+  editingId=null;
+  document.getElementById('modal-title').textContent='Add New Contact';
+  ['name','phone','email','company','city','notes'].forEach(f=>document.getElementById('f-'+f).value='');
+  document.getElementById('f-type').value='Builder';
+  document.getElementById('f-status').value='New';
+  const fi=document.getElementById('f-followup'); fi.value=''; fi.min=todayISO();
+  document.getElementById('modal').classList.add('open');
+};
+window.openEdit=function(id){
+  editingId=id; const c=contacts.find(x=>x.id===id); if(!c)return;
+  document.getElementById('modal-title').textContent='Edit Contact';
+  ['name','phone','email','company','city','notes'].forEach(f=>document.getElementById('f-'+f).value=c[f]||'');
+  document.getElementById('f-type').value=c.type||'Builder';
+  document.getElementById('f-status').value=c.status||'New';
+  const fi=document.getElementById('f-followup'); fi.value=c.followup||''; fi.min=todayISO();
+  document.getElementById('modal').classList.add('open');
+};
+window.closeModal=function(){document.getElementById('modal').classList.remove('open');};
+window.saveContact=async function(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){alert('Name is required');return;}
+  setSyncing();
+  const data={name,phone:document.getElementById('f-phone').value.trim(),email:document.getElementById('f-email').value.trim(),
+    company:document.getElementById('f-company').value.trim(),city:document.getElementById('f-city').value.trim(),
+    type:document.getElementById('f-type').value,status:document.getElementById('f-status').value,
+    followup:document.getElementById('f-followup').value,notes:document.getElementById('f-notes').value.trim(),
+    updatedBy:currentUser?.name||'Admin',updatedAt:serverTimestamp()};
+  try{
+    if(editingId){await setDoc(doc(db,'contacts',editingId),data,{merge:true});toast('✅ Contact updated!');}
+    else{await addDoc(contactsCol,{...data,createdAt:serverTimestamp()});toast('✅ Contact added!');}
+    closeModal();
+  }catch(e){toast('❌ '+e.message,'var(--red)');setSyncError();}
+};
+
+// Detail panel
+window.openDetail=function(id){
+  activeContactId=id; const c=contacts.find(x=>x.id===id); if(!c)return;
+  const tISO=todayISO();
+  document.getElementById('today-call-date').textContent=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  document.getElementById('d-followup-update').min=tISO;
+  document.getElementById('d-call-followup').min=tISO;
+  document.getElementById('d-call-followup').value='';
+  document.getElementById('d-name').textContent=c.name;
+  document.getElementById('d-badge').innerHTML=`<span class="badge badge-${c.type==='Builder'?'builder':'agent'}">${c.type}</span>`;
+  document.getElementById('d-phone').innerHTML=c.phone?`${c.phone} <a class="icon-btn-wa" style="margin-left:8px;font-size:12px;padding:3px 8px;vertical-align:middle" href="https://wa.me/91${c.phone.replace(/\D/g,'')}" target="_blank">💬 WhatsApp</a>`:'—';
+  document.getElementById('d-email').textContent=c.email||'—';
+  document.getElementById('d-company').textContent=c.company||'—';
+  document.getElementById('d-city').textContent=c.city||'—';
+  document.getElementById('d-status').innerHTML=getStatusDot(c.status);
+  document.getElementById('d-followup').textContent=c.followup||'Not set';
+  document.getElementById('d-updatedby').textContent=c.updatedBy||'—';
+  document.getElementById('d-status-update').value=c.status||'New';
+  document.getElementById('d-followup-update').value=c.followup||'';
+  document.getElementById('d-notes').textContent=c.notes||'No notes yet.';
+  document.getElementById('d-notes-edit').value='';
+  document.getElementById('d-call-note').value='';
+  document.getElementById('d-call-duration').value='';
+  const cc=calls.filter(cl=>cl.contactId===id);
+  document.getElementById('d-calls').innerHTML=cc.length===0?'<p style="color:var(--muted);font-size:13px">No calls logged yet.</p>':
+    cc.map(cl=>`<div class="call-log"><div class="call-date">📞 ${cl.date}${cl.duration?' · '+cl.duration:''}${cl.loggedBy?' · by <strong>'+cl.loggedBy+'</strong>':''}</div><div class="call-note">${cl.note}</div></div>`).join('');
+  applyAccessRestrictions();
+  document.getElementById('detail-panel').classList.add('open');
+};
+window.closeDetail=function(){document.getElementById('detail-panel').classList.remove('open');activeContactId=null;};
+
+window.updateStatus=async function(){
+  if(!activeContactId)return; setSyncing();
+  const status=document.getElementById('d-status-update').value;
+  const fu=document.getElementById('d-followup-update').value;
+  const upd={status,updatedBy:currentUser?.name||'Admin',updatedAt:serverTimestamp()};
+  if(fu)upd.followup=fu;
+  try{await updateDoc(doc(db,'contacts',activeContactId),upd);toast('✅ Status updated!');openDetail(activeContactId);}
+  catch(e){toast('❌ '+e.message,'var(--red)');}
+};
+
+window.logCall=async function(){
+  if(!activeContactId)return;
+  const note=document.getElementById('d-call-note').value.trim();
+  if(!note){alert('Please enter call notes.');return;}
+  const duration=document.getElementById('d-call-duration').value.trim();
+  const fuDate=document.getElementById('d-call-followup').value;
+  const c=contacts.find(x=>x.id===activeContactId);
+  setSyncing();
+  try{
+    await addDoc(callsCol,{contactId:activeContactId,contactName:c.name,contactType:c.type,
+      date:new Date().toLocaleDateString('en-IN'),duration,note,loggedBy:currentUser?.name||'Admin',createdAt:serverTimestamp()});
+    if(fuDate)await updateDoc(doc(db,'contacts',activeContactId),{followup:fuDate,updatedAt:serverTimestamp()});
+    toast('📞 Call logged!'+(fuDate?' Follow-up set.':''));
+    openDetail(activeContactId);
+  }catch(e){toast('❌ '+e.message,'var(--red)');}
+};
+
+window.saveNote=async function(){
+  if(!activeContactId)return;
+  const note=document.getElementById('d-notes-edit').value.trim(); if(!note)return;
+  const c=contacts.find(x=>x.id===activeContactId);
+  const newNotes=(c.notes?c.notes+'\n\n':'')+`[${new Date().toLocaleDateString('en-IN')}] `+note;
+  try{await updateDoc(doc(db,'contacts',activeContactId),{notes:newNotes,updatedAt:serverTimestamp()});toast('📝 Note saved!');openDetail(activeContactId);}
+  catch(e){toast('❌ '+e.message,'var(--red)');}
+};
+
+window.deleteContact=async function(){
+  if(!activeContactId)return;
+  if(!confirm('Delete this contact?'))return;
+  setSyncing();
+  try{await deleteDoc(doc(db,'contacts',activeContactId));closeDetail();toast('🗑️ Deleted.','var(--red)');}
+  catch(e){toast('❌ '+e.message,'var(--red)');}
+};
+
+window.confirmDelete=async function(id){
+  if(!confirm('Delete this contact?'))return; setSyncing();
+  try{await deleteDoc(doc(db,'contacts',id));toast('🗑️ Deleted.','var(--red)');}
+  catch(e){toast('❌ '+e.message,'var(--red)');}
+};
+
+// Follow-ups
+function renderFollowups(){
+  const todayStr=new Date().toDateString();
+  const overdue=contacts.filter(c=>c.followup&&new Date(c.followup)<new Date(todayStr));
+  const todayList=contacts.filter(c=>c.followup&&new Date(c.followup).toDateString()===todayStr);
+  const upcoming=contacts.filter(c=>c.followup&&new Date(c.followup)>new Date(todayStr));
+  const card=(c,cls)=>`<div class="fu-card ${cls}" onclick="openDetail('${c.id}')">
+    <div><div style="font-weight:700;font-size:14px;color:var(--text2)">${c.name} <span class="badge badge-${c.type==='Builder'?'builder':'agent'}" style="margin-left:6px;vertical-align:middle">${c.type}</span></div>
+    <div style="font-size:12px;color:var(--muted2);margin-top:3px">${[c.company,c.city].filter(Boolean).join(' · ')}</div></div>
+    <div style="text-align:right">
+      <div style="font-size:13px;font-weight:700;color:${cls==='overdue'?'var(--red)':cls==='today'?'var(--gold)':'var(--teal)'}">${c.followup}</div>
+      <div style="margin-top:4px">${getStatusDot(c.status)}</div>
+    </div></div>`;
+  let html='';
+  if(overdue.length)html+=`<div class="fu-group-label" style="color:var(--red)">🔴 Overdue (${overdue.length})</div>`+overdue.map(c=>card(c,'overdue')).join('');
+  if(todayList.length)html+=`<div class="fu-group-label" style="color:var(--gold)">🟡 Today (${todayList.length})</div>`+todayList.map(c=>card(c,'today')).join('');
+  if(upcoming.length)html+=`<div class="fu-group-label" style="color:var(--teal)">🟢 Upcoming (${upcoming.length})</div>`+upcoming.map(c=>card(c,'upcoming')).join('');
+  if(!html)html='<div class="empty"><div class="e-icon">🎉</div><p>No follow-ups scheduled!</p></div>';
+  document.getElementById('followups-list').innerHTML=html;
+}
+
+// Calls
+function renderCalls(){
+  const tbody=document.getElementById('calls-table-body');
+  tbody.innerHTML=calls.map(cl=>`<tr>
+    <td><strong>${cl.contactName}</strong></td>
+    <td><span class="badge badge-${cl.contactType==='Builder'?'builder':'agent'}">${cl.contactType}</span></td>
+    <td style="color:var(--muted2)">${cl.date}</td>
+    <td><span style="color:var(--gold);font-size:12px;font-weight:600">${cl.loggedBy||'—'}</span></td>
+    <td style="color:var(--muted2)">${cl.duration||'—'}</td>
+    <td style="color:var(--muted2)">${cl.note}</td>
+  </tr>`).join('');
+  document.getElementById('empty-calls').style.display=calls.length===0?'block':'none';
+}
+
+// Team
+window.openAddEmployeeModal=function(id){
+  editingEmpId=id||null;
+  document.getElementById('emp-modal-title').textContent=id?'Edit Employee':'Add Employee';
+  if(id){const e=employees.find(x=>x.id===id);
+    ['emp-name','emp-phone','emp-email','emp-pin','emp-notes'].forEach(f=>document.getElementById(f).value=e[f.replace('emp-','')]||'');
+    document.getElementById('emp-role').value=e.role||'Sales Executive';
+    document.getElementById('emp-access').value=e.access||'View + Add';
+  } else {
+    ['emp-name','emp-phone','emp-email','emp-pin','emp-notes'].forEach(f=>document.getElementById(f).value='');
+  }
+  document.getElementById('emp-modal').classList.add('open');
+};
+window.closeAddEmployeeModal=function(){document.getElementById('emp-modal').classList.remove('open');};
+window.saveEmployee=async function(){
+  const name=document.getElementById('emp-name').value.trim();
+  const pin=document.getElementById('emp-pin').value.trim();
+  if(!name){alert('Name is required');return;}
+  if(!pin||pin.length!==4||!/^\d{4}$/.test(pin)){alert('Please enter a valid 4-digit PIN');return;}
+  const data={name,pin,phone:document.getElementById('emp-phone').value.trim(),email:document.getElementById('emp-email').value.trim(),
+    role:document.getElementById('emp-role').value,access:document.getElementById('emp-access').value,
+    notes:document.getElementById('emp-notes').value.trim(),active:true};
+  setSyncing();
+  try{
+    if(editingEmpId){await setDoc(doc(db,'employees',editingEmpId),data,{merge:true});toast('✅ Employee updated!');}
+    else{await addDoc(employeesCol,{...data,createdAt:serverTimestamp()});toast('✅ Employee added!');}
+    closeAddEmployeeModal();
+  }catch(e){toast('❌ '+e.message,'var(--red)');}
+};
+window.toggleEmployeeActive=async function(id){
+  const e=employees.find(x=>x.id===id);
+  await updateDoc(doc(db,'employees',id),{active:!e.active});
+  toast(e.active?'🔒 Access disabled':'✅ Access enabled',e.active?'var(--red)':'');
+};
+window.deleteEmployee=async function(id){
+  if(!confirm('Remove this employee?'))return;
+  await deleteDoc(doc(db,'employees',id));
+  toast('🗑️ Removed.','var(--red)');
+};
+function renderTeam(){
+  const tbody=document.getElementById('team-table-body');
+  const empty=document.getElementById('empty-team');
+  if(!employees.length){tbody.innerHTML='';if(empty)empty.style.display='block';return;}
+  if(empty)empty.style.display='none';
+  tbody.innerHTML=employees.map(e=>`<tr>
+    <td><strong style="color:var(--text2)">${e.name}</strong><div style="font-size:11px;color:var(--muted)">${e.email||''}</div></td>
+    <td style="color:var(--muted2)">${e.role}</td>
+    <td style="color:var(--muted2)">${e.phone||'—'}</td>
+    <td><span style="font-family:monospace;font-size:14px;letter-spacing:3px;color:var(--gold);background:rgba(232,168,56,.08);padding:3px 10px;border-radius:6px">${e.pin}</span></td>
+    <td>
+      <span style="font-size:11px;padding:3px 9px;border-radius:6px;font-weight:700;background:${e.access==='Full Access'?'rgba(255,77,109,.1)':e.access==='View Only'?'rgba(74,158,255,.1)':'rgba(0,201,177,.1)'};color:${e.access==='Full Access'?'var(--red)':e.access==='View Only'?'var(--blue)':'var(--teal)'}">${e.access}</span>
+      <span style="margin-left:6px;font-size:11px;padding:3px 9px;border-radius:6px;font-weight:700;background:${e.active?'rgba(0,201,177,.1)':'rgba(77,97,122,.2)'};color:${e.active?'var(--teal)':'var(--muted)'}">${e.active?'Active':'Inactive'}</span>
+    </td>
+    <td><div class="action-btns">
+      <button class="icon-btn" onclick="openAddEmployeeModal('${e.id}')">✏️</button>
+      <button class="icon-btn" onclick="toggleEmployeeActive('${e.id}')">${e.active?'🔒':'✅'}</button>
+      <button class="icon-btn" onclick="deleteEmployee('${e.id}')">🗑️</button>
+    </div></td></tr>`).join('');
+}
+
+// Login
+function checkLogin(){
+  if(employees.length===0){loginSuccess({id:'admin',name:'Vaibhav',role:'Admin',access:'Full Access'});return;}
+  if(currentUser){
+    if(currentUser.id==='admin'||employees.find(e=>e.id===currentUser.id&&e.active)){loginSuccess(currentUser);return;}
+  }
+  showLoginScreen();
+}
+function showLoginScreen(){
+  pinBuffer=''; buildKeypad(); populateLoginUsers(); updatePinDots();
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-error').style.display='none';
+}
+function populateLoginUsers(){
+  const sel=document.getElementById('login-user');
+  sel.innerHTML=`<option value="admin">👑 Vaibhav (Admin)</option>`+
+    employees.filter(e=>e.active).map(e=>`<option value="${e.id}">${e.name} (${e.role})</option>`).join('');
+}
+function buildKeypad(){
+  document.getElementById('pin-keypad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>
+    `<button onclick="pinInput('${k}')" style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;font-size:18px;font-weight:700;color:var(--text2);cursor:pointer;font-family:'Cabinet Grotesk',sans-serif;${k===''?'visibility:hidden':''}" onmouseover="this.style.background='var(--surface3)'" onmouseout="this.style.background='var(--surface2)'">${k}</button>`).join('');
+}
+function updatePinDots(){
+  for(let i=0;i<4;i++){const d=document.getElementById('pd'+i);if(d)d.className='pin-dot'+(i<pinBuffer.length?' filled':'');}
+}
+window.pinInput=function(k){
+  if(k==='⌫'){pinBuffer=pinBuffer.slice(0,-1);updatePinDots();return;}
+  if(k===''||pinBuffer.length>=4)return;
+  pinBuffer+=k; updatePinDots();
+  if(pinBuffer.length===4)setTimeout(attemptLogin,200);
+};
+function attemptLogin(){
+  const userId=document.getElementById('login-user').value;
+  const errEl=document.getElementById('login-error'); errEl.style.display='none';
+  const adminPin=localStorage.getItem('wiz_admin_pin')||'0000';
+  if(userId==='admin'){if(pinBuffer===adminPin){loginSuccess({id:'admin',name:'Vaibhav',role:'Admin',access:'Full Access'});return;}}
+  else{const emp=employees.find(e=>e.id===userId&&e.active);if(emp&&pinBuffer===emp.pin){loginSuccess(emp);return;}}
+  errEl.textContent='❌ Wrong PIN. Try again.'; errEl.style.display='block';
+  pinBuffer=''; updatePinDots();
+}
+function loginSuccess(user){
+  currentUser=user; sessionStorage.setItem('wiz_user',JSON.stringify(user));
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('sb-name').textContent=user.name;
+  document.getElementById('sb-role').textContent=user.role||'Employee';
+  document.getElementById('sb-avatar').textContent=user.name[0].toUpperCase();
+  applyAccessRestrictions(); toast(`👋 Welcome, ${user.name}!`);
+}
+function applyAccessRestrictions(){
+  const isAdmin=!currentUser||currentUser.id==='admin'||currentUser.access==='Full Access';
+  document.querySelectorAll('.admin-only').forEach(el=>el.style.display=isAdmin?'':'none');
+  const tn=document.getElementById('team-nav'); if(tn)tn.style.display=isAdmin?'':'none';
+}
+window.handleLogout=function(){
+  if(!currentUser||employees.length===0)return;
+  if(confirm('Log out?')){sessionStorage.removeItem('wiz_user');currentUser=null;showLoginScreen();}
+};
+
+// Import
+window.openImportModal=function(){resetImport();document.getElementById('import-modal').classList.add('open');};
+window.closeImportModal=function(){document.getElementById('import-modal').classList.remove('open');resetImport();};
+function resetImport(){
+  importedRows=[];
+  document.getElementById('import-step-1').style.display='block';
+  document.getElementById('import-step-2').style.display='none';
+  document.getElementById('import-confirm-btn').style.display='none';
+  document.getElementById('import-file-info').style.display='none';
+  document.getElementById('import-error').style.display='none';
+  document.getElementById('file-input').value='';
+  document.getElementById('drop-zone').style.display='block';
+}
+window.resetImport=resetImport;
+const dz=document.getElementById('drop-zone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.style.borderColor='var(--gold)';});
+dz.addEventListener('dragleave',()=>{dz.style.borderColor='var(--border2)';});
+dz.addEventListener('drop',e=>{e.preventDefault();dz.style.borderColor='var(--border2)';if(e.dataTransfer.files[0])processFile(e.dataTransfer.files[0]);});
+window.handleFileUpload=function(e){if(e.target.files[0])processFile(e.target.files[0]);};
+function showFileInfo(file){
+  const info=document.getElementById('import-file-info'); info.style.display='flex';
+  document.getElementById('import-file-name').textContent=file.name;
+  document.getElementById('import-file-size').textContent=(file.size/1024).toFixed(1)+' KB';
+  document.getElementById('import-parsing-spinner').textContent='Parsing…';
+}
+function showImportError(msg){
+  const el=document.getElementById('import-error'); el.style.display='block'; el.textContent='❌ '+msg;
+  document.getElementById('import-parsing-spinner').textContent='Failed';
+}
+function processFile(file){
+  showFileInfo(file); document.getElementById('drop-zone').style.display='none';
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(['xlsx','xls','csv'].includes(ext))processExcel(file);
+  else if(ext==='pdf')processPDF(file);
+  else showImportError('Unsupported file type.');
+}
+function normalizeHeader(h){return(h||'').toString().trim().toLowerCase().replace(/[\s_\-]+/g,'');}
+function mapRow(row){
+  const get=(...keys)=>{for(const k of keys){const f=Object.keys(row).find(rk=>normalizeHeader(rk)===k);if(f&&row[f]!=null&&row[f]!=='')return row[f].toString().trim();}return'';};
+  const name=get('name','fullname','contactname'); if(!name)return null;
+  const rawType=get('type','contacttype','category');
+  const type=rawType.toLowerCase().includes('agent')||rawType.toLowerCase().includes('cp')?'Agent':'Builder';
+  const rawStatus=get('status','leadstatus','stage');
+  const validStatuses=['New','Contacted','Meeting','On Board'];
+  const status=validStatuses.find(s=>s.toLowerCase()===rawStatus.toLowerCase())||'New';
+  return{name,phone:get('phone','mobile','contact'),email:get('email'),company:get('company','firm'),city:get('city','location'),type,status,followup:get('followup','followupdate'),notes:get('notes','note','remarks'),createdAt:serverTimestamp()};
+}
+function processExcel(file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+      const json=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+      if(!json.length){showImportError('Sheet is empty.');return;}
+      const rows=json.map(mapRow).filter(Boolean);
+      if(!rows.length){showImportError('No valid contacts. Make sure sheet has a "Name" column.');return;}
+      importedRows=rows; showPreview(rows);
+    }catch(err){showImportError('Parse error: '+err.message);}
+  };
+  reader.readAsArrayBuffer(file);
+}
+function processPDF(file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const lines=e.target.result.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+      const phoneRegex=/(\+?91[-\s]?)?[6-9]\d{9}/g; const rows=[];
+      for(let i=0;i<lines.length;i++){
+        const line=lines[i]; const phones=line.match(phoneRegex);
+        if(phones){
+          let n=line.replace(phoneRegex,'').replace(/[,|;:\t]+/g,' ').trim();
+          if(!n&&i>0)n=lines[i-1].replace(/[^a-zA-Z\s]/g,'').trim();
+          if(!n)n='Contact '+(rows.length+1);
+          rows.push({name:n.substring(0,60),phone:phones[0].replace(/\D/g,'').slice(-10),email:'',company:'',city:'',type:'Builder',status:'New',followup:'',notes:'',createdAt:serverTimestamp()});
+        }
+      }
+      if(!rows.length){showImportError('No phone numbers found. Use Excel for best results.');return;}
+      importedRows=rows; showPreview(rows);
+    }catch(err){showImportError('PDF error: '+err.message);}
+  };
+  reader.readAsBinaryString(file);
+}
+function showPreview(rows){
+  document.getElementById('import-parsing-spinner').textContent='✅ Parsed';
+  document.getElementById('import-step-2').style.display='block';
+  document.getElementById('import-count').textContent=rows.length;
+  document.getElementById('import-confirm-btn').style.display='inline-flex';
+  document.getElementById('import-preview-body').innerHTML=rows.slice(0,50).map(r=>`
+    <tr style="border-top:1px solid var(--border)">
+      <td style="padding:9px 12px;font-size:13px;font-weight:600;color:var(--text2)">${r.name}</td>
+      <td style="padding:9px 12px;font-size:13px;color:var(--muted2)">${r.phone||'—'}</td>
+      <td style="padding:9px 12px"><span class="badge badge-${r.type==='Builder'?'builder':'agent'}">${r.type}</span></td>
+      <td style="padding:9px 12px">${getStatusDot(r.status)}</td>
+    </tr>`).join('');
+}
+window.confirmImport=async function(){
+  if(!importedRows.length)return; setSyncing();
+  const existingPhones=new Set(contacts.map(c=>(c.phone||'').replace(/\D/g,'').slice(-10)));
+  let added=0,skipped=0;
+  for(const r of importedRows){
+    const phone=(r.phone||'').replace(/\D/g,'').slice(-10);
+    if(phone&&existingPhones.has(phone)){skipped++;continue;}
+    await addDoc(contactsCol,r); if(phone)existingPhones.add(phone); added++;
+  }
+  closeImportModal(); toast(`✅ Imported ${added} contacts${skipped?` · ${skipped} skipped`:''}`);
+};
+
+// Export
+window.toggleExportMenu=function(id){
+  const menu=document.getElementById(id); const isOpen=menu.style.display==='block';
+  document.querySelectorAll('#dash-export-menu,#contacts-export-menu').forEach(m=>m.style.display='none');
+  menu.style.display=isOpen?'none':'block';
+};
+document.addEventListener('click',e=>{
+  if(!e.target.closest('[onclick*="toggleExportMenu"]')&&!e.target.closest('[id$="-export-menu"]'))
+    document.querySelectorAll('#dash-export-menu,#contacts-export-menu').forEach(m=>m.style.display='none');
+});
+window.exportExcel=function(){
+  if(!contacts.length){toast('No contacts to export.','var(--red)');return;}
+  const rows=contacts.map(c=>({'Name':c.name,'Type':c.type,'Phone':c.phone||'','Email':c.email||'','Company':c.company||'','City':c.city||'','Status':c.status,'Follow-up Date':c.followup||'','Notes':c.notes||'','Last Updated By':c.updatedBy||''}));
+  const ws=XLSX.utils.json_to_sheet(rows);
+  ws['!cols']=[20,12,15,28,22,14,12,16,40,16].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Contacts');
+  XLSX.writeFile(wb,`Wizlate_Contacts_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast('📗 Excel downloaded!');
+};
+window.exportPDF=function(){
+  if(!contacts.length){toast('No contacts to export.','var(--red)');return;}
+  const date=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  function sc(s){const m={'New':{bg:'#dbeafe',text:'#1d4ed8'},'Contacted':{bg:'#fef3c7',text:'#92400e'},'Meeting':{bg:'#ede9fe',text:'#6d28d9'},'On Board':{bg:'#d1fae5',text:'#065f46'}};return m[s]||{bg:'#f3f4f6',text:'#374151'};}
+  const rows=contacts.map((c,i)=>`<tr style="background:${i%2===0?'#f9fafb':'#fff'}"><td>${i+1}</td><td><strong>${c.name}</strong></td><td>${c.type}</td><td>${c.phone||'—'}</td><td>${c.company||'—'}</td><td>${c.city||'—'}</td><td><span style="padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;background:${sc(c.status).bg};color:${sc(c.status).text}">${c.status}</span></td><td>${c.followup||'—'}</td></tr>`).join('');
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{margin:0;padding:0;box-sizing:border-box;}body{font-family:Arial,sans-serif;font-size:12px;color:#111;padding:28px;}.header{display:flex;justify-content:space-between;margin-bottom:24px;padding-bottom:16px;border-bottom:2px solid #e8a838;}.brand{font-size:26px;font-weight:900;color:#e8a838;letter-spacing:2px;}.meta{font-size:11px;color:#666;margin-top:4px;}.badge{background:#e8a838;color:#000;padding:6px 14px;border-radius:20px;font-weight:700;}table{width:100%;border-collapse:collapse;}th{background:#1a1a2e;color:#e8a838;padding:10px 8px;font-size:10px;text-transform:uppercase;text-align:left;}td{padding:9px 8px;border-bottom:1px solid #eee;}</style></head><body><div class="header"><div><div class="brand">WIZLATE CRM</div><div class="meta">Report · ${date}</div></div><div class="badge">Total: ${contacts.length}</div></div><table><thead><tr><th>#</th><th>Name</th><th>Type</th><th>Phone</th><th>Company</th><th>City</th><th>Status</th><th>Follow-up</th></tr></thead><tbody>${rows}</tbody></table><div style="margin-top:20px;font-size:10px;color:#aaa;text-align:center">Generated by Wizlate CRM · ${date}</div><script>window.onload=()=>window.print();<\/script></body></html>`;
+  const win=window.open('','_blank'); win.document.write(html); win.document.close();
+  toast('📕 PDF ready!');
+};
+
+</script>
+</body>
+</html>
